@@ -29,8 +29,10 @@ BOARDS = [
         "path": "notice",
         "label": "📢 공지",
         "color": 0xF2C96B,
-        # 이 패턴과 맞는 제목은 올리지 않는다 (예: 운영정책 위반 ... 이용제한 안내 [355차])
-        "exclude": [r"운영정책\s*위반.*이용\s*제한"],
+        # 이 패턴과 맞는 제목은 올리지 않는다
+        #  - 운영정책 위반 및 임시보호 계정들에 대한 게임 이용제한 안내 [355차]
+        #  - AION2 정기점검 사전 안내
+        "exclude": [r"운영정책\s*위반.*이용\s*제한", r"정기\s*점검\s*사전\s*안내"],
     },
     {
         "key": "update",
@@ -84,6 +86,8 @@ def clean_summary(text, limit=180):
     text = html.unescape(text).replace("\xa0", " ")
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
+    # 본문 맨 앞의 머리 문구(예: "AION2 – Chapter 1. 빛과 장막의 경계") 제거
+    text = re.sub(r"^AION2\s*[–-]\s*Chapter\s*\d+\..*?(?=안녕하세요)", "", text).strip()
     return text if len(text) <= limit else text[:limit].rstrip() + "…"
 
 
@@ -105,7 +109,8 @@ def build_embed(board, article):
         embed["description"] = summary
     thumbs = article.get("thumbnailUrlList") or []
     if thumbs:
-        embed["image"] = {"url": thumbs[0]}
+        # 썸네일(저화질) 대신 원본 이미지 주소 사용
+        embed["image"] = {"url": thumbs[0].replace("/download_thumbnail/", "/download/")}
     posted = (article.get("timestamps") or {}).get("postedAt")
     if posted:
         embed["timestamp"] = posted
