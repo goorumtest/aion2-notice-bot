@@ -1,9 +1,9 @@
 name: AION2 소식 알림
 
+# 실행은 cron-job.org 가 10분마다 workflow_dispatch 로 호출한다.
+# (GitHub 자체 예약 실행은 간격이 들쓰날쓰해서 사용하지 않음)
 on:
-  schedule:
-    - cron: "*/10 * * * *"   # 10분마다 (GitHub 사정으로 몇 분 늦어질 수 있음)
-  workflow_dispatch:          # Actions 탭에서 수동 실행 가능
+  workflow_dispatch:          # cron-job.org / Actions 탭에서 실행
 
 permissions:
   contents: write             # state.json 을 저장소에 다시 저장하기 위해 필요
